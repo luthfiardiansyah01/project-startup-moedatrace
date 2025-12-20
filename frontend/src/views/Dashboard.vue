@@ -3,7 +3,7 @@
     <Header :config="config" :currentLang="currentLang" :isDarkMode="isDarkMode" :active="activeSection" :mobileOpen="mobileOpen" @navigate="navigate" @toggle-theme="toggleTheme" @toggle-lang="toggleLang" @toggle-mobile="toggleMobile" />
 
     <div class="main-layout">
-      <Sidebar :title="config.project_title" :updated="config.updated" :category="config.category_label" :phase="config.phase_label" :currentLang="currentLang" @navigate="navigate" />
+      <Sidebar :title="config.project_title" :updated="config.updated" :category="config.category_label" :phase="config.phase_label" :currentLang="currentLang" @open-position-detail="openJobModal" @open-all-positions="openAllPositions" />
 
       <main class="content">
         <section id="dashboard-section" class="section" v-show="activeSection==='dashboard'">
@@ -22,6 +22,14 @@
 
           </div>
         </section>
+
+        <!-- Trigger Button -->
+        <!-- <button
+          @click="openPositions"
+          class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition font-semibold"
+        >
+          🚀 Open Positions
+        </button> -->
 
         <section id="learning-section" class="section" v-show="activeSection==='learning'">
           <h2>Learning</h2>
@@ -44,12 +52,12 @@
 
     </div>
 
-    <JobApply :show="showJobModal" :currentLang="currentLang" @close="showJobModal=false" @upload="onResumeUpload" @toast="pushToast">
-      <template #positions>
+    <JobApply :show="showJobModal" :activePosition="activePosition" :positions="positions" :currentLang="currentLang" @close="showJobModal=false" @view-detail="openJobModal" @upload="onResumeUpload" @toast="pushToast" @apply-position="applyPosition" @back="goBackToAllPositions">
+      <!-- <template #positions>
         <ul>
           <li v-for="(p,i) in positions" :key="i">{{ p }}</li>
         </ul>
-      </template>
+      </template> -->
     </JobApply>
 
     <!-- Toast -->
@@ -89,6 +97,10 @@ export default {
 
   data() {
     return {
+
+      showJobModal: false,
+      activePosition: null,
+      showAllPositions: false,
 
       personalityDone: false,
       personalityScore: null,
@@ -145,6 +157,33 @@ export default {
         { title: "Team Sync Meeting", description: "Progress update", date: "2025-02-22" },
         { title: "AI Model Review", description: "Accuracy evaluation", date: "2025-02-26" },
         { title: "Sprint Deadline", description: "Finish tasks", date: "2025-03-01" }
+      ],
+
+      activePosition: {},
+
+      positions: [
+        {
+          title: "Frontend Engineer",
+          short: "Vue.js, Dashboard UI",
+          full:
+            "Bertanggung jawab membangun UI interaktif, dashboard adaptive learning, dan integrasi API.",
+          requirements: [
+            "Vue 3",
+            "Tailwind / CSS Variable",
+            "REST API"
+          ]
+        },
+        {
+          title: "ML Engineer",
+          short: "AI Recommendation System",
+          full:
+            "Mengembangkan model AI untuk rekomendasi learning path berbasis minat dan kepribadian.",
+          requirements: [
+            "Python",
+            "Machine Learning",
+            "Model Deployment"
+          ]
+        }
       ]
     };
   },
@@ -196,9 +235,25 @@ export default {
     /* =============================
        JOB APPLY MODAL
     ==============================*/
-    openPositions() {
+    openJobModal(position) {
+      this.activePosition = position;
       this.showJobModal = true;
     },
+
+    openAllPositions() {
+      this.activePosition = null;
+      this.showJobModal = true;
+    },
+
+    applyPosition(position) {
+      this.pushToast(`🚀 Applied for ${position.title}!`);
+      this.showJobModal = false;
+    },
+
+    goBackToAllPositions() {
+      this.activePosition = null;
+    },
+
 
     onResumeUpload(file) {
       console.log('Resume uploaded:', file);

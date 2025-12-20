@@ -55,10 +55,27 @@
       </div>
     </div>
 
-    <!-- Open Positions Button -->
-    <button class="open-positions-btn" @click="$emit('open-positions')">
-      🚀 {{ t("View Open Positions") }}
-    </button>
+    <!-- Open Positions -->
+    <div class="sidebar-section">
+      <h3>{{ t("Open Positions") }}</h3>
+
+      <div
+        v-for="(pos, i) in positions"
+        :key="i"
+        class="position-item"
+        @click="$emit('open-position-detail', pos)"
+      >
+        <div class="position-title">{{ pos.title }}</div>
+        <div class="position-short">{{ pos.short }}</div>
+      </div>
+      <!-- BUTTON (EXPLICIT) -->
+      <button
+        class="open-positions-btn"
+        @click="$emit('open-all-positions')"
+      >
+        🚀 {{ t("Open Positions") }}
+      </button>
+    </div>
 
     <!-- Team Members -->
     <div class="sidebar-section">
@@ -117,10 +134,15 @@ export default {
     lang: {
       type: String,
       default: "en"
+    },
+    positions: {
+      type: Array,
+      default: () => []
     }
   },
 
   methods: {
+
     t(text) {
       // Sistem terjemahan sederhana berdasarkan prop lang
       const dictionary = {
@@ -282,24 +304,48 @@ export default {
     color: white;
 }
 
-.open-positions-btn {
-    width: 100%;
-    padding: 0.9rem;
-    background: var(--accent-gradient);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-    margin-top: 1rem;
+.position-item {
+  background: var(--card-bg);
+  padding: 0.85rem;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.open-positions-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-medium);
+.position-item:hover {
+  background: var(--card-hover);
 }
+
+.position-title {
+  font-weight: 600;
+}
+
+.position-short {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.open-positions-btn { 
+  width: 100%; 
+  padding: 0.9rem; 
+  background: var(--accent-gradient); 
+  color: white; 
+  border: none; 
+  border-radius: 8px; 
+  font-weight: 600; 
+  font-size: 0.95rem; 
+  cursor: pointer; 
+  transition: transform 0.2s, 
+  box-shadow 0.2s; 
+  margin-top: 1rem; 
+} 
+
+.open-positions-btn:hover { 
+  transform: translateY(-2px); 
+  box-shadow: var(--shadow-medium); 
+}
+
 
 .team-members {
     display: flex;
